@@ -1,66 +1,87 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { useState } from "react";
+import { ethers } from "ethers";
+
+// ВСТАВЬ СВОИ АДРЕСА СЮДА!
+const CONTRACT_ADDRESS = "0x5fcECDCF53fbe296583f467b4fd716BbCeb76473";
+const TOKEN_ADDRESS = "0xdA7aDCe4717d04f681dCb3728c109cf66ED78707";
 
 export default function Home() {
+  const [account, setAccount] = useState("");
+  const [amount, setAmount] = useState("");
+
+  const connect = async () => {
+    const acc = await window.ethereum.request({
+      method: "eth_requestAccounts",
+    });
+    setAccount(acc[0]);
+  };
+
+  const approve = async () => {
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    
+    const token = new ethers.Contract(
+      TOKEN_ADDRESS,
+      ["function approve(address,uint256)"],
+      signer
+    );
+    
+    const tx = await token.approve(
+      CONTRACT_ADDRESS,
+      ethers.parseUnits(amount, 18)
+    );
+    await tx.wait();
+    alert("Approved!");
+  };
+
+  const stake = async () => {
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    
+    const contract = new ethers.Contract(
+      CONTRACT_ADDRESS,
+      ["function stake(uint256)"],
+      signer
+    );
+    
+    const tx = await contract.stake(
+      ethers.parseUnits(amount, 18)
+    );
+    await tx.wait();
+    alert("Staked!");
+  };
+
+  const unstake = async () => {
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    
+    const contract = new ethers.Contract(
+      CONTRACT_ADDRESS,
+      ["function unstake()"],
+      signer
+    );
+    
+    const tx = await contract.unstake();
+    await tx.wait();
+    alert("Unstaked!");
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div style={{ padding: 40 }}>
+      <h1>🔥 Staking DApp</h1>
+      <button onClick={connect}>
+        {account || "Connect Wallet"}
+      </button>
+      <br /><br />
+      <input
+        placeholder="Amount"
+        onChange={(e) => setAmount(e.target.value)}
+      />
+      <br /><br />
+      <button onClick={approve}>Approve</button>
+      <button onClick={stake}>Stake</button>
+      <button onClick={unstake}>Unstake</button>
     </div>
   );
 }
